@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Authentication App</title>
+</head>
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
+<script>
+    async function signup() {
+        try {
+            const username = document.getElementById("signup-username").value;
+            const password = document.getElementById("signup-password").value;
+
+            await axios.post("http://localhost:3000/signup", {
+                username: username,
+                password: password
+            });
+            alert("Signup successful");
+        } catch (error) {
+            console.error("Signup error:", error);
+            alert("Signup failed: " + (error.response?.data?.message || error.message));
+        }
+    }
+
+    async function signin() {
+        try {
+            const username = document.getElementById("signin-username").value;
+            const password = document.getElementById("signin-password").value;
+
+            const response = await axios.post("http://localhost:3000/signin", {
+                username: username,
+                password: password
+            });
+
+            localStorage.setItem("token", response.data.token);
+            alert("You are signed in");
+
+            // Call getUserInfo after successful signin
+            await getUserInfo();
+
+        } catch (error) {
+            console.error("Signin error:", error);
+            alert("Signin failed: " + (error.response?.data?.message || error.message));
+        }
+    }
+
+    async function getUserInfo() {
+        try {
+            const token = localStorage.getItem("token");
+
+            if (!token) {
+                document.getElementById("information").innerHTML = "Please sign in first";
+                return;
+            }
+
+            const response = await axios.get("http://localhost:3000/me", {
+                headers: {
+                    authorization: token
+                }
+            });
+
+            document.getElementById("information").innerHTML =
+                "Username: " + response.data.username + "<br>Password: " + response.data.password;
+
+        } catch (error) {
+            console.error("Get user info error:", error);
+            document.getElementById("information").innerHTML =
+                "Error loading user info: " + (error.response?.data?.message || error.message);
+        }
+    }
+
+    function logout() {
+        localStorage.removeItem("token");
+        document.getElementById("information").innerHTML = "";
+        alert("Logged out");
+        location.reload(); // Optional: refresh the page
+    }
+
+    // Check if user is already signed in when page loads
+    window.onload = function () {
+        if (localStorage.getItem("token")) {
+            getUserInfo();
+        }
+    };
+</script>
+
+<body>
+    <div>
+        <h3>Signup</h3>
+        <input id="signup-username" type="text" name="username" placeholder="username" />
+        <input id="signup-password" type="password" name="password" placeholder="Password" />
+        <button onclick="signup()">Submit</button>
+    </div>
+
+    <div>
+        <h3>Signin</h3>
+        <input id="signin-username" type="text" name="username" placeholder="username" />
+        <input id="signin-password" type="password" name="password" placeholder="Password" />
+        <button onclick="signin()">Submit</button>
+    </div>
+
+    <div>
+        <h3>User Information:</h3>
+        <div id="information">Please sign in to view user information</div>
+    </div>
+
+    <div>
+        <button onclick="getUserInfo()">Refresh User Info</button>
+        <button onclick="logout()">Logout</button>
+    </div>
+</body>
+
+</html>
