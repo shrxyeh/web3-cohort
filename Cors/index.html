@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <title>Document</title>
+</head>
+
+<body>
+    <input type="text" id="a" placeholder="Enter text here">
+    <input type="text" id="b" placeholder="Enter text here">
+
+    <button onclick="clickHandler()">Request</button>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/0.21.1/axios.min.js"></script>
+    <script>
+        async function clickHandler() {
+            const a = Number(document.getElementById("a").value);
+            const b = Number(document.getElementById("b").value);
+
+            const response = await axios.post("http://localhost:3000/sum", {
+                a: a,
+                b: b
+
+            })
+            console.log(response.data);
+
+        }
+    </script>
+
+</body>
+
+</html>
